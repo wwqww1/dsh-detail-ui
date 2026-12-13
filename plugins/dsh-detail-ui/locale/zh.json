@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "界面细节（推理强度滑杆）",
+    "description": "把 composer 的模型位换成 Codex 风格滑杆：模型原生思考档位加 Max/Ultra 分档、Fast 快速模式开关、智能体协同开关；并在插件页补回桌面端托盘的「重启 DeepSeek Harness」项，桌面端更新覆盖后可一键恢复。",
+    "detail": "docs/DETAIL.md"
+  }
+}
