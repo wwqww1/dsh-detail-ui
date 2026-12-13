@@ -1,0 +1,108 @@
+{
+  "format": 1,
+  "title": {
+    "en": "DSH Detail UI",
+    "zh": "DSH 界面细节"
+  },
+  "description": {
+    "en": "Composer reasoning slider (Max/Ultra, Fast, Agent teamwork) and a desktop tray \"Restart DeepSeek Harness\" entry.",
+    "zh": "composer 推理强度滑杆（Max/Ultra、Fast、智能体协同），并补回桌面端托盘的「重启 DeepSeek Harness」。"
+  },
+  "metadata": {
+    "categories": {
+      "ui-enhancement": {
+        "title": {
+          "en": "UI enhancement",
+          "zh": "界面增强"
+        }
+      }
+    },
+    "labels": {
+      "composer": {
+        "title": {
+          "en": "Composer",
+          "zh": "输入框"
+        }
+      },
+      "reasoning": {
+        "title": {
+          "en": "Reasoning effort",
+          "zh": "推理强度"
+        }
+      },
+      "desktop": {
+        "title": {
+          "en": "Desktop",
+          "zh": "桌面端"
+        }
+      },
+      "ui-panel": {
+        "title": {
+          "en": "UI panel",
+          "zh": "界面面板"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-detail-ui",
+      "author": "wwqww1",
+      "homepage": "https://github.com/wwqww1/dsh-detail-ui/tree/main/plugins/dsh-detail-ui",
+      "repository": {
+        "url": "https://github.com/wwqww1/dsh-detail-ui",
+        "directory": "plugins/dsh-detail-ui"
+      },
+      "metadata": {
+        "category": "ui-enhancement",
+        "keywords": [
+          "reasoning",
+          "effort",
+          "slider",
+          "max",
+          "ultra",
+          "fast",
+          "agent team",
+          "tray",
+          "restart",
+          "desktop",
+          "codex",
+          "推理强度",
+          "滑杆",
+          "托盘",
+          "重启"
+        ],
+        "labels": [
+          "composer",
+          "reasoning",
+          "ui-panel",
+          "desktop"
+        ]
+      },
+      "versions": [
+        {
+          "version": "1.1.0",
+          "publishTimestamp": 1797180045,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/wwqww1/dsh-detail-ui",
+            "commit": "690450d14c5d619dbb5608754348a31b5b0d9803",
+            "path": "plugins/dsh-detail-ui"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.1"
+          }
+        }
+      ],
+      "title": {
+        "en": "Detail UI (reasoning slider)",
+        "zh": "界面细节（推理强度滑杆）"
+      },
+      "description": {
+        "en": "Replaces the composer model seat with a Codex-style reasoning slider (Max/Ultra, Fast prompt switch, Agent teamwork toggle) and keeps the desktop tray Restart entry patched, including after a desktop update.",
+        "zh": "把 composer 的模型位换成 Codex 风格滑杆（Max/Ultra、Fast 快速模式、智能体协同），并自动补回桌面端托盘的「重启 DeepSeek Harness」项（更新覆盖后也会恢复）。"
+      },
+      "icon": "https://raw.githubusercontent.com/wwqww1/dsh-detail-ui/main/plugins/dsh-detail-ui/icon.svg"
+    }
+  ]
+}
