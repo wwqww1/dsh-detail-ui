@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Detail UI (reasoning slider)",
+    "description": "Replaces the composer model seat with a Codex-style reasoning slider (native efforts plus Max/Ultra, a Fast prompt switch, and the Agent teamwork toggle), and restores the desktop tray's Restart DeepSeek Harness entry, including after an update overwrites it.",
+    "detail": "docs/DETAIL.md"
+  }
+}
