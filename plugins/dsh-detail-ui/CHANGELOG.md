@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## 1.4.0 — 本地改版
+
+- 适配手机 DSH Go：`package.json` 新增 `dshGo` 原生清单（composer 胶囊「细节UI」、面板 `detail-ui`、
+  会话菜单/详情 `session.actions`「删除会话」），Host 端通过可选的 `ctx.dshGo`（只在 DSH Go 宿主存在时注入）提供：
+  - 原生面板显示当前模型 / 推理强度 / Fast / 智能体协同状态，可选择 Off/Low/Medium/High/XHigh/Max/Ultra
+    （Ultra = 选 max 并开启提示词注入）、切换 Fast、切换协同、重置（关闭注入与 Fast）；改动写入同一份宿主状态，
+    与 Web 端滑杆互通；调整档位走 `sessionController.selectModel`，与官方 Web 模型选择一致。
+  - `session.actions`「删除会话」：仅对已存档会话生效，两次点击（15 秒内）确认后调用与 Web 端相同的
+    `deleteArchivedSession`，延迟返回 toast。
+- Web 端（桌面浏览器/DSH Web）行为不变；托盘自动补丁逻辑只在 Windows 桌面端生效，手机上自动跳过。
+
 ## 1.3.0 — 本地改版
 
 - 新增后台更新监视器 `dsh-detail-ui-watcher`（脱离式隐藏进程，用安装目录外的 Node 运行）：DSH 自动更新

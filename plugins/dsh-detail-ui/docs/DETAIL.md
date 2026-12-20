@@ -81,6 +81,19 @@
 - 删除时使用 Workspace registry 的公开 `unarchiveSession` 清掉存档标记；已删除会话仍可能在工作区
   记录的 `sessionIds` 里留下失效 id（没有公开 API 可移除），启动时按缺失日志自动过滤。
 
+## DSH Go（手机端）
+
+- 插件声明了 DSH Go 原生清单（`package.json` 的 `dshGo`）：
+  - 输入框上方的胶囊「细节UI」/“Detail UI”，点开原生面板「小细节UI」；
+  - 面板显示当前模型、推理强度（Off / Low / Medium / High / XHigh / Max / Ultra）、Fast 与智能体协同状态，
+    可切换档位（Ultra = 选择 max + 打开提示词注入）、切换 Fast、切换协同、重置（关闭注入与 Fast）。
+    档位通过宿主 `sessionController.selectModel` 提交，与官方 Web 的模型选择一致；状态与 Web 端滑杆共用同一份。
+  - 会话长按菜单 / 会话详情里的「删除会话」：仅对已存档会话生效，**15 秒内再点一次确认**后永久删除。
+- 面板需要在有活动 Agent 的会话中使用（未打开的会话显示“请先打开一个有对话的会话”）。
+- 手机上无需托盘重启补丁：相关后台监视器只在 Windows 桌面端启动。
+- 安装：DSH Go 手机本机引擎的插件管理器只接受 npm 上的纯 JS 包；也可以把插件装在电脑端 DSH，用
+  DSH Remote 连到手机后开关/使用。DSH Go 的官方 Web 界面模式仍保留原来的滑杆。
+
 ## 卸载
 
 Plugins 页移除，或 `dsh plugin --profile desktop remove dsh-detail-ui`。

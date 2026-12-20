@@ -345,6 +345,230 @@ export function apply(ctx, config) {
     }, 'effort-slider: tray watcher')
   }
 
+  // ---------------------------------------------------------------------------
+  // DSH Go（手机端）原生界面适配：ctx.dshGo 只在 DSH Go 宿主存在时注入，Web 端不受影响。
+  // 面板：推理强度（含 Ultra/Fast）+ 智能体协同；会话长按菜单/详情：删除已存档会话（两次点击确认）。
+  // ---------------------------------------------------------------------------
+  const nativeEmitters = new Map()
+  const nativePendingDeletes = new Map()
+  const nativeWords = (locale) => (typeof locale === 'string' && locale.toLowerCase().startsWith('en'))
+    ? {
+        model: 'Model', effort: 'Reasoning effort', fast: 'Fast mode', team: 'Agent teamwork',
+        on: 'On', off: 'Off', notLive: 'Open a live chat first', updated: 'Updated',
+        failed: 'Failed: ', effortTitle: 'Pick a reasoning effort (Ultra = Max + prompt injection)',
+        setFast: 'Toggle Fast', setTeam: 'Toggle teamwork', reset: 'Reset',
+        hint: 'Changes are written to the Host immediately and shared with the Web slider.',
+        onlyArchived: 'Only archived chats can be deleted', confirmDelete: 'Tap again to confirm deletion (cannot undo)',
+        deleting: 'Deleting', deleted: 'Chat deleted', deleteFailed: 'Delete failed: ',
+      }
+    : {
+        model: '模型', effort: '推理强度', fast: 'Fast 快速模式', team: '智能体协同',
+        on: '开启', off: '关闭', notLive: '请先打开一个有对话的会话', updated: '已更新',
+        failed: '失败：', effortTitle: '选择推理强度（Ultra = Max + 提示词注入）',
+        setFast: '切换 Fast', setTeam: '切换协同', reset: '重置',
+        hint: '改动会立即写入宿主，与 Web 端滑杆共用同一份状态。',
+        onlyArchived: '只能删除已存档的会话', confirmDelete: '再点一次确认删除（不可恢复）',
+        deleting: '删除中', deleted: '会话已删除', deleteFailed: '删除失败：',
+      }
+  const nativeAgent = (sessionId) => {
+    try {
+      const agents = ctx.get('agents')
+      return agents && typeof agents.get === 'function' ? agents.get(sessionId) : undefined
+    } catch { return undefined }
+  }
+  const nativeTeamState = (sessionId) => {
+    try {
+      const agent = nativeAgent(sessionId)
+      const teams = ctx.get('agentTeams')
+      if (agent === undefined || teams === undefined || typeof teams.isEnabled !== 'function') return false
+      return teams.isEnabled(agent) === true
+    } catch { return false }
+  }
+  const nativeSelection = (agent) => {
+    try {
+      if (agent !== undefined && agent.model !== undefined && typeof agent.model.current === 'function') {
+        return agent.model.current()
+      }
+    } catch { /* ignore */ }
+    return undefined
+  }
+  const nativeData = (sessionId, locale) => {
+    const w = nativeWords(locale)
+    const agent = nativeAgent(sessionId)
+    const selection = nativeSelection(agent)
+    const record = recordOf(state, sessionId) || {}
+    const effort = selection && typeof selection.reasoningEffort === 'string' ? selection.reasoningEffort : ''
+    const armed = record.throttle === true && effort === 'max'
+    const team = nativeTeamState(sessionId)
+    return {
+      live: agent !== undefined,
+      model: selection ? String(selection.provider || '') + ' / ' + String(selection.model || '') : '—',
+      effort: armed ? 'ultra' : effort,
+      selected: armed ? 'ultra' : effort,
+      effortLabel: armed ? 'Ultra' : (effort || '—'),
+      fast: record.fast === true,
+      team,
+      fastLabel: record.fast === true ? w.on : w.off,
+      teamLabel: team ? w.on : w.off,
+    }
+  }
+  const emitNative = (sessionId) => {
+    const entry = nativeEmitters.get(sessionId)
+    if (entry === undefined) return
+    try { entry.emit(nativeData(sessionId, entry.locale)) } catch { /* bridge gone */ }
+  }
+  const nativeView = (locale) => {
+    const w = nativeWords(locale)
+    return {
+      type: 'stack',
+      children: [
+        {
+          type: 'keyValue',
+          items: [
+            { label: w.model, value: { $: 'data.model' } },
+            { label: w.effort, value: { $: 'data.effortLabel' } },
+            { label: w.fast, value: { $: 'data.fastLabel' } },
+            { label: w.team, value: { $: 'data.teamLabel' } },
+          ],
+        },
+        { type: 'text', text: w.effortTitle, tone: 'muted' },
+        {
+          type: 'options',
+          id: 'set-effort',
+          selected: { $: 'data.selected' },
+          options: [
+            { label: 'Off', value: 'off' }, { label: 'Low', value: 'low' }, { label: 'Medium', value: 'medium' },
+            { label: 'High', value: 'high' }, { label: 'XHigh', value: 'xhigh' }, { label: 'Max', value: 'max' },
+            { label: 'Ultra', value: 'ultra' },
+          ],
+        },
+        {
+          type: 'actions',
+          items: [
+            { label: w.setFast, action: 'toggle-fast', icon: 'bolt' },
+            { label: w.setTeam, action: 'toggle-team', icon: 'team' },
+            { label: w.reset, action: 'reset', icon: 'refresh' },
+          ],
+        },
+        { type: 'text', text: w.hint, tone: 'muted' },
+      ],
+    }
+  }
+  const clip = (text) => String(text).slice(0, 40)
+
+  ctx.inject(['dshGo'], (goCtx) => {
+    const go = goCtx.dshGo
+    if (go === undefined || go === null || typeof go.panel !== 'function') return
+    goCtx.effect(() => go.panel('detail-ui', {
+      view: (_scope, caps) => nativeView(caps && caps.locale),
+      data: (panelScope, emit, caps) => {
+        const sessionId = panelScope && typeof panelScope.sessionId === 'string' ? panelScope.sessionId : ''
+        if (sessionId === '') {
+          emit({ live: false, model: '—', effort: '', selected: '', effortLabel: '—', fast: false, team: false, fastLabel: '—', teamLabel: '—' })
+          return undefined
+        }
+        nativeEmitters.set(sessionId, { emit, locale: caps && caps.locale })
+        emit(nativeData(sessionId, caps && caps.locale))
+        return () => { if (nativeEmitters.get(sessionId)?.emit === emit) nativeEmitters.delete(sessionId) }
+      },
+      actions: {
+        'set-effort': async (panelScope, event) => {
+          const w = nativeWords(event && event.locale)
+          const sessionId = panelScope && panelScope.sessionId
+          const agent = nativeAgent(sessionId)
+          if (agent === undefined) return { toast: w.notLive }
+          const value = event && event.value ? event.value.value : undefined
+          if (typeof value !== 'string' || value.length === 0) return undefined
+          const ultra = value === 'ultra'
+          const wanted = ultra ? 'max' : value
+          try {
+            const current = nativeSelection(agent)
+            if (current === undefined || typeof current.provider !== 'string' || typeof current.model !== 'string') return { toast: w.notLive }
+            const controller = ctx.get('sessionController')
+            if (controller === undefined || typeof controller.selectModel !== 'function') return { toast: clip(w.failed + 'selectModel') }
+            await controller.selectModel({ sessionId, provider: current.provider, model: current.model, reasoningEffort: wanted })
+            state = updateRecord(file, state, sessionId, ultra ? { enabled: true, topEffortId: 'max' } : { enabled: false })
+            const data = nativeData(sessionId, event && event.locale)
+            emitNative(sessionId)
+            log('native effort: ' + sessionId + ' -> ' + value)
+            return { patch: data, toast: clip(w.updated) }
+          } catch (error) {
+            return { toast: clip(w.failed + String(error && error.message ? error.message : error)) }
+          }
+        },
+        'toggle-fast': (panelScope, event) => {
+          const w = nativeWords(event && event.locale)
+          const sessionId = panelScope && panelScope.sessionId
+          if (typeof sessionId !== 'string' || sessionId === '') return { toast: w.notLive }
+          const record = recordOf(state, sessionId) || {}
+          state = updateRecord(file, state, sessionId, { fast: record.fast !== true })
+          const data = nativeData(sessionId, event && event.locale)
+          emitNative(sessionId)
+          return { patch: data, toast: clip(data.fast ? w.fast + ' ' + w.on : w.fast + ' ' + w.off) }
+        },
+        'toggle-team': async (panelScope, event) => {
+          const w = nativeWords(event && event.locale)
+          const sessionId = panelScope && panelScope.sessionId
+          const agent = nativeAgent(sessionId)
+          if (agent === undefined) return { toast: w.notLive }
+          try {
+            const teams = ctx.get('agentTeams')
+            if (teams === undefined || typeof teams.setEnabled !== 'function') return { toast: clip(w.failed + 'agentTeams') }
+            const next = !nativeTeamState(sessionId)
+            await teams.setEnabled(agent, next)
+            const data = nativeData(sessionId, event && event.locale)
+            emitNative(sessionId)
+            return { patch: data, toast: clip(data.team ? w.team + ' ' + w.on : w.team + ' ' + w.off) }
+          } catch (error) {
+            return { toast: clip(w.failed + String(error && error.message ? error.message : error)) }
+          }
+        },
+        reset: (panelScope, event) => {
+          const w = nativeWords(event && event.locale)
+          const sessionId = panelScope && panelScope.sessionId
+          if (typeof sessionId !== 'string' || sessionId === '') return { toast: w.notLive }
+          state = updateRecord(file, state, sessionId, { enabled: false, fast: false })
+          const data = nativeData(sessionId, event && event.locale)
+          emitNative(sessionId)
+          return { patch: data, toast: clip(w.updated) }
+        },
+      },
+    }), 'effort-slider: dshGo panel')
+
+    if (typeof go.on === 'function') {
+      const off = go.on('delete-archived', (actionScope, event) => {
+        const w = nativeWords(event && event.locale)
+        const sessionId = actionScope && actionScope.sessionId
+        if (typeof sessionId !== 'string' || sessionId === '') return { toast: w.deleteFailed }
+        let registry
+        try { registry = ctx.get('workspaceRegistry') } catch { registry = undefined }
+        if (registry === undefined || !Array.isArray(registry.archivedSessionIds) || !registry.archivedSessionIds.includes(sessionId)) {
+          return { toast: w.onlyArchived }
+        }
+        const now = Date.now()
+        const pending = nativePendingDeletes.get(sessionId)
+        if (pending === undefined || now - pending > 15000) {
+          nativePendingDeletes.set(sessionId, now)
+          return { toast: w.confirmDelete }
+        }
+        nativePendingDeletes.delete(sessionId)
+        return {
+          pending: { label: w.deleting, timeoutMs: 30000 },
+          result: async () => {
+            try {
+              await deleteArchivedSession(ctx, sessionId)
+              log('native delete: ' + sessionId)
+              return { toast: w.deleted }
+            } catch (error) {
+              return { toast: clip(w.deleteFailed + String(error && error.message ? error.message : error)) }
+            }
+          },
+        }
+      })
+      if (typeof off === 'function') goCtx.effect(() => off, 'effort-slider: dshGo delete action')
+    }
+  })
+
   log('mounted (records: ' + String(Object.keys(state.sessions).length) + ')')
   try {
     fs.writeFileSync(
