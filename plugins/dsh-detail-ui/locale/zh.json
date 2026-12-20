@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "小细节UI",
+    "description": "小细节UI（dsh-detail-ui）：composer 推理强度滑杆（Max/Ultra、Fast、智能体协同）、托盘「重启 DeepSeek Harness」补丁、右键已存档会话永久删除等界面细节增强。",
+    "detail": "docs/DETAIL.md"
+  }
+}

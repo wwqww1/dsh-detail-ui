@@ -1,0 +1,16 @@
+{
+  "id": "dsh-external/dsh-detail-ui",
+  "version": "0.2.20",
+  "main": "./index.js",
+  "description": "DSH推理强度滑杆：模型原生档位和Max/Ultra分档，按provider选择Ultra提示词，独立Fast开关；不增加额度或真实能力。",
+  "engines": {
+    "dsh": ">=0.2.0-rc.1 <0.3.0-0"
+  },
+  "contributes": {
+    "tools": [],
+    "skills": []
+  },
+  "client": {
+    "main": "./client.js"
+  }
+}

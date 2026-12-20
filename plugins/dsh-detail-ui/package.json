@@ -1,0 +1,69 @@
+{
+  "name": "dsh-detail-ui",
+  "version": "1.2.2",
+  "private": true,
+  "description": "小细节UI（dsh-detail-ui）：composer 推理强度滑杆（Max/Ultra 分档、Fast 快速模式、智能体协同开关）、托盘「重启 DeepSeek Harness」补丁，以及右键已存档会话永久删除。",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "plugin",
+    "reasoning-effort",
+    "codex",
+    "composer",
+    "system-prompt",
+    "agent-team"
+  ],
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/",
+    "vendor/",
+    "scripts/",
+    "tools/",
+    "docs/",
+    "locale/*.json",
+    "icon.svg",
+    "cordis.patch.yml",
+    "dsh.plugin.json",
+    "LICENSES/",
+    "README.md",
+    "HANDOFF.md",
+    "CHANGELOG.md",
+    "NOTICE.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-model-selection",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.1",
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "check": "node --check index.js && node --check client.js && node --check tools/inspect-session.mjs && node --test \"test/*.test.mjs\""
+  }
+}
