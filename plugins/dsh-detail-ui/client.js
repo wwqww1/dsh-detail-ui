@@ -49,6 +49,7 @@ window.__ModuleLoader__.load({
       trayApply: '补回托盘项', trayApplying: '处理中…',
       trayDone: '已补回，重启 DeepSeek Harness 后托盘出现重启项', trayFail: '补丁失败：',
       trayRestart: '补丁写进 app.asar，需重启应用才会出现在托盘里。',
+      trayPending: '补丁已写入，但当前运行的应用启动早于补丁——重启一次应用后托盘才出现「重启 DeepSeek Harness」。之后更新由后台监视器在应用启动前自动补丁。',
       deleteSession: '删除会话', deleteConfirmPrefix: '将永久删除会话「', deleteConfirmSuffix: '」及其日志，无法恢复。点右侧「删除会话」确认。',
       deleteConfirmAction: '删除会话', deleteFailed: '删除会话失败', deleteDone: '会话已删除'
     };
@@ -65,6 +66,7 @@ window.__ModuleLoader__.load({
       trayApply: 'Restore tray entry', trayApplying: 'Working…',
       trayDone: 'Restored — restart DeepSeek Harness to see it in the tray', trayFail: 'Patch failed: ',
       trayRestart: 'The patch edits app.asar, so it shows in the tray only after the app restarts.',
+      trayPending: 'The patch is on disk, but the running app started before it — restart once to see "Restart DeepSeek Harness" in the tray. After that, the background watcher patches future updates before the app starts.',
       deleteSession: 'Delete session', deleteConfirmPrefix: 'Permanently delete session "', deleteConfirmSuffix: '" and its logs? This cannot be undone. Use "Delete session" to confirm.',
       deleteConfirmAction: 'Delete session', deleteFailed: 'Delete session failed', deleteDone: 'Session deleted'
     };
@@ -228,9 +230,10 @@ window.__ModuleLoader__.load({
       if (view !== 'page') return null;
       const supported = tray !== null && tray.supported === true;
       const patched = tray !== null && tray.patched === true;
+      const pending = tray !== null && tray.pendingRestart === true;
       const status = tray === null
         ? t('trayLoading')
-        : supported ? (patched ? t('trayPatched') : t('trayMissing')) : t('trayNoApp');
+        : supported ? (patched ? (pending ? t('trayPending') : t('trayPatched')) : t('trayMissing')) : t('trayNoApp');
       const onClick = () => {
         if (busy) return;
         setBusy(true);

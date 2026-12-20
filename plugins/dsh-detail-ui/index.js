@@ -17,7 +17,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { makeFastGate, makeGate, selectionProvider } from './lib/gate.js'
 import { MAX_BODY, isLoopback, readJson, sendJson } from './lib/route.js'
-import { ROUTE_TRAY, applyTrayPatch, trayStatus } from './lib/tray.js'
+import { ROUTE_TRAY, applyTrayPatch, ensureTrayWatcher, trayStatus } from './lib/tray.js'
 import { deleteArchivedSession, sessionDiagnostics } from './lib/session-delete.js'
 import { dshHome, readState, recordOf, updateRecord } from './lib/state.js'
 
@@ -328,6 +328,21 @@ export function apply(ctx, config) {
       timer.unref?.()
       return () => clearTimeout(timer)
     }, 'effort-slider: tray auto patch')
+  }
+
+  if (cfg.tray === true) {
+    ctx.effect(() => {
+      const timer = setTimeout(() => {
+        try {
+          const result = ensureTrayWatcher(cfg)
+          log('tray watcher: ' + JSON.stringify(result))
+        } catch (error) {
+          log('tray watcher failed: ' + String(error))
+        }
+      }, 1500)
+      timer.unref?.()
+      return () => clearTimeout(timer)
+    }, 'effort-slider: tray watcher')
   }
 
   log('mounted (records: ' + String(Object.keys(state.sessions).length) + ')')

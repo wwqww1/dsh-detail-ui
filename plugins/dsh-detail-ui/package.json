@@ -1,8 +1,8 @@
 {
   "name": "dsh-detail-ui",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "private": true,
-  "description": "小细节UI（dsh-detail-ui）：composer 推理强度滑杆（Max/Ultra 分档、Fast 快速模式、智能体协同开关）、托盘「重启 DeepSeek Harness」补丁，以及右键已存档会话永久删除。",
+  "description": "小细节UI（dsh-detail-ui）：composer 推理强度滑杆（Max/Ultra 分档、Fast 快速模式、智能体协同开关）、托盘「重启 DeepSeek Harness」补丁（后台监视器在 DSH 更新后自动补回），以及右键已存档会话永久删除。",
   "type": "module",
   "license": "MIT",
   "keywords": [

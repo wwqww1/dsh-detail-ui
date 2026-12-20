@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Detail UI",
-    "description": "Detail UI (dsh-detail-ui): composer reasoning slider (Max/Ultra, Fast, Agent teamwork), a desktop tray Restart DeepSeek Harness patch, and permanent deletion of archived sessions from their context menu.",
+    "description": "Detail UI (dsh-detail-ui): composer reasoning slider (Max/Ultra, Fast, Agent teamwork), a desktop tray Restart DeepSeek Harness patch that a background watcher re-applies after DSH updates, and permanent deletion of archived sessions from their context menu.",
     "detail": "docs/DETAIL.md"
   }
 }

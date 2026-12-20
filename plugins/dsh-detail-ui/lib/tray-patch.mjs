@@ -15,6 +15,7 @@
  */
 
 import fs from 'node:fs'
+import path from 'node:path'
 import timeStamp from './tray-time.mjs'
 
 const MARKER = 'restartApplicationFull'
@@ -159,6 +160,18 @@ function check(asarPath) {
   }
 }
 
+/** Keep only the two newest app.asar backups written next to the archive. */
+function pruneBackups(asarPath) {
+  try {
+    const dir = path.dirname(asarPath)
+    const prefix = path.basename(asarPath) + '.backup-'
+    const backups = fs.readdirSync(dir).filter(name => name.startsWith(prefix)).sort().reverse()
+    for (const name of backups.slice(2)) {
+      try { fs.rmSync(path.join(dir, name), { force: true }) } catch { /* best effort */ }
+    }
+  } catch { /* pruning is best effort */ }
+}
+
 function apply(asarPath) {
   const handle = fs.openSync(asarPath, 'r')
   let header
@@ -203,6 +216,7 @@ function apply(asarPath) {
 
   const backup = asarPath + '.backup-' + timeStamp()
   fs.copyFileSync(asarPath, backup)
+  pruneBackups(asarPath)
 
   const writeHandle = fs.openSync(asarPath, 'r+')
   try {
